@@ -1,0 +1,72 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gestor de Tareas</title>
+  <style>
+    body { font-family: Arial, sans-serif; max-width: 600px; margin: 40px auto; padding: 0 16px; }
+    form { display: flex; gap: 8px; }
+    input { flex: 1; padding: 8px; }
+    button { padding: 8px 12px; cursor: pointer; }
+    ul { list-style: none; padding: 0; }
+    li { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #ddd; }
+    .hecha { text-decoration: line-through; color: #888; }
+  </style>
+</head>
+<body>
+  <h1>Gestor de Tareas</h1>
+  <form id="form">
+    <input id="titulo" placeholder="Nueva tarea" required>
+    <button type="submit">Agregar</button>
+  </form>
+  <p id="msg"></p>
+  <ul id="lista"></ul>
+
+  <script>
+    // CAMBIAR por la URL del backend en Railway despues de desplegarlo
+    const API = "https://tareas-api-dar10.azurewebsites.net";
+
+    const lista = document.getElementById("lista");
+    const msg = document.getElementById("msg");
+    const titulo = document.getElementById("titulo");
+
+    async function cargar() {
+      const r = await fetch(API + "/api/tareas");
+      const tareas = await r.json();
+      lista.innerHTML = "";
+      tareas.forEach(function (t) {
+        const li = document.createElement("li");
+        const span = document.createElement("span");
+        span.textContent = t.titulo + " [" + t.estado + "]";
+        if (t.estado === "HECHA") span.className = "hecha";
+        li.appendChild(span);
+        if (t.estado !== "HECHA") {
+          const b = document.createElement("button");
+          b.textContent = "Marcar hecha";
+          b.onclick = async function () {
+            await fetch(API + "/api/tareas/" + t.id + "/hecha", { method: "PUT" });
+            cargar();
+          };
+          li.appendChild(b);
+        }
+        lista.appendChild(li);
+      });
+    }
+
+    document.getElementById("form").onsubmit = async function (e) {
+      e.preventDefault();
+      const r = await fetch(API + "/api/tareas", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ titulo: titulo.value })
+      });
+      msg.textContent = r.ok ? "Tarea creada (se envia correo de notificacion)" : "Error al crear la tarea";
+      titulo.value = "";
+      cargar();
+    };
+
+    cargar();
+  </script>
+</body>
+</html>

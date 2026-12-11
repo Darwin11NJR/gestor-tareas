@@ -1,0 +1,8 @@
+{
+  "name": "tareas-notificador",
+  "main": "src/index.js",
+  "compatibility_date": "2025-01-01",
+  "vars": {
+    "FROM_EMAIL": "darwin-123@outlook.es"
+  }
+}

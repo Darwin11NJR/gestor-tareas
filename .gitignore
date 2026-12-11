@@ -1,0 +1,13 @@
+
+.env
+.env.*
+!.env.example
+.dev.vars
+venv/
+node_modules/
+.wrangler/
+target/
+__pycache__/
+logs*/
+*.zip
+*.log
